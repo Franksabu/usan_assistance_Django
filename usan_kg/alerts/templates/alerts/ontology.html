@@ -1,0 +1,12 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Ontologie RDF/OWL &amp; KG</h1>
+  <div class="card">
+    <p><strong>Validation SHACL :</strong> {{ shacl_ok }} · <strong>Triplets :</strong> {{ triples_count }}</p>
+    <pre style="white-space:pre-wrap;font-size:12px;">{{ report_text }}</pre>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h3>Aperçu Turtle (usan_kg.ttl)</h3>
+    <pre style="max-height:320px;overflow:auto;font-size:12px;">{{ ttl_preview }}</pre>
+  </div>
+{% endblock %}

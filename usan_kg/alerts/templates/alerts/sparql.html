@@ -1,0 +1,23 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Requêtes SPARQL</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    {% for label, q in presets %}
+      <button type="button" class="preset-btn" data-q="{{ q|escapejs }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+  <form id="sp-form" style="flex-direction:column;align-items:stretch;">
+    <textarea id="sp-q" rows="5" style="padding:10px;font-family:monospace;">{{ default_q }}</textarea>
+    <div><button type="submit">Exécuter</button></div>
+  </form>
+  <div id="sp-out"></div>
+  <script>
+    document.querySelectorAll(".preset-btn").forEach(b => b.onclick = () => { document.getElementById("sp-q").value = b.dataset.q; });
+    document.getElementById("sp-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await fetch("/api/sparql/?q=" + encodeURIComponent(document.getElementById("sp-q").value));
+      const d = await r.json();
+      document.getElementById("sp-out").innerHTML = "<pre>" + JSON.stringify(d, null, 2) + "</pre>";
+    };
+  </script>
+{% endblock %}

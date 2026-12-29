@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Explication — {{ flow.flow_id }}</title>
+  <link rel="stylesheet" href="{% static 'alerts/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Explication du flux : {{ flow.flow_id }}</h1>
+        <p style="margin: 4px 0 0; color: var(--muted);">
+          {{ flow.src_ip }} → {{ flow.dst_ip }} ({{ flow.protocol }})
+        </p>
+      </div>
+      <nav>
+        <a href="/">← Tableau de bord</a>
+        <a href="/graph/">Voir le graphe</a>
+      </nav>
+    </header>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Vérité terrain (Dataset)</h3>
+        <p>
+          <span class="badge {% if flow.true_label %}badge-danger{% else %}badge-ok{% endif %}">
+            {% if flow.true_label %}Attaque{% else %}Normal{% endif %}
+          </span>
+        </p>
+        <p style="color: var(--muted); font-size: 13px;">Catégorie : {{ flow.attack_category }}</p>
+      </div>
+
+      <div class="card">
+        <h3>Baseline (Random Forest)</h3>
+        <p>
+          <span class="badge {% if flow.baseline_pred %}badge-danger{% else %}badge-ok{% endif %}">
+            {% if flow.baseline_pred %}Attaque{% else %}Normal{% endif %}
+          </span>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Prototype GNN (TinyGNN)</h3>
+        <p>
+          <span class="badge {% if flow.gnn_pred %}badge-danger{% else %}badge-ok{% endif %}">
+            {% if flow.gnn_pred %}Attaque{% else %}Normal{% endif %}
+          </span>
+        </p>
+        <p>Score : <strong>{{ flow.gnn_score }}</strong></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Traçabilité sémantique</h3>
+      <p><strong>URI RDF :</strong> <code>http://example.org/usan#{{ flow.flow_id }}</code></p>
+      <p><strong>Règle d'interprétation :</strong> Le label réel, la prédiction Random Forest et le score GNN restent stockés séparément afin de comparer l'IA aux faits observés.</p>
+    </div>
+  </div>
+</body>
+</html>

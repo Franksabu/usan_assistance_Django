@@ -1,0 +1,18 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Tableau de bord</h1>
+  <div class="cards">
+    <div class="card"><h3>Flux total</h3><strong>{{ total }}</strong></div>
+    <div class="card"><h3>Attaques (label)</h3><strong>{{ attacks_true }}</strong></div>
+    <div class="card"><h3>Alertes GNN</h3><strong>{{ attacks_gnn }}</strong></div>
+    <div class="card"><h3>SHACL</h3><span class="badge {% if shacl_ok %}badge-ok{% else %}badge-danger{% endif %}">{{ shacl_ok }}</span></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h3>IP sources les plus actives</h3><table><tr><th>IP</th><th>Flux</th></tr>{% for r in top_src %}<tr><td>{{ r.src_ip }}</td><td>{{ r.nb }}</td></tr>{% endfor %}</table></div>
+    <div class="card"><h3>IP destinations les plus visées</h3><table><tr><th>IP</th><th>Flux</th></tr>{% for r in top_dst %}<tr><td>{{ r.dst_ip }}</td><td>{{ r.nb }}</td></tr>{% endfor %}</table></div>
+  </div>
+  <div class="card">
+    <h3>Traçabilité du jeu de données</h3>
+    <p><strong>Nom :</strong> {{ dataset_meta.name }}<br><strong>Source :</strong> {{ dataset_meta.source }}<br><strong>Licence :</strong> {{ dataset_meta.license }}<br><strong>Limites :</strong> {{ dataset_meta.limits }}</p>
+  </div>
+{% endblock %}

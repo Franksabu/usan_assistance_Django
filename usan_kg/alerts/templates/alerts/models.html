@@ -1,0 +1,17 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Évaluation des modèles</h1>
+  <table>
+    <tr><th>Modèle</th><th>Accuracy</th><th>F1</th><th>Recall</th></tr>
+    <tr><td>baseline_rf</td><td>{{ baseline.accuracy|default:"-" }}</td><td>{{ baseline.f1|default:"-" }}</td><td>{{ baseline.recall|default:"-" }}</td></tr>
+    <tr><td>tiny_gnn</td><td>{{ gnn.accuracy|default:"-" }}</td><td>{{ gnn.f1|default:"-" }}</td><td>{{ gnn.recall|default:"-" }}</td></tr>
+  </table>
+  <div class="card" style="margin-top:16px;">
+    <h3>Matrice de confusion (GNN vs Label réel)</h3>
+    <table class="cm-table">
+      <tr><th></th><th>Prédit Normal</th><th>Prédit Attaque</th></tr>
+      <tr><th>Réel Normal</th><td>{{ cm.tn }}</td><td>{{ cm.fp }}</td></tr>
+      <tr><th>Réel Attaque</th><td>{{ cm.fn }}</td><td>{{ cm.tp }}</td></tr>
+    </table>
+  </div>
+{% endblock %}

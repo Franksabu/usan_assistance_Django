@@ -1,0 +1,23 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Flux &amp; alertes</h1>
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="ID ou IP">
+    <select name="proto"><option value="">Tous protocoles</option>{% for p in protos %}<option value="{{ p }}" {% if proto == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+    <select name="status"><option value="">Tous statuts</option><option value="attack" {% if status == "attack" %}selected{% endif %}>Attaque GNN</option><option value="normal" {% if status == "normal" %}selected{% endif %}>Normal GNN</option></select>
+    <button type="submit">Filtrer</button>
+    <a class="tab" href="/alerts/export.csv">Export CSV</a>
+  </form>
+  <table>
+    <tr><th>ID</th><th>Source</th><th>Destination</th><th>Proto</th><th>Label</th><th>RF</th><th>GNN</th><th>Score</th><th>Détail</th></tr>
+    {% for f in flows %}
+    <tr>
+      <td>{{ f.flow_id }}</td><td>{{ f.src_ip }}</td><td>{{ f.dst_ip }}</td><td>{{ f.protocol }}</td>
+      <td>{% if f.true_label %}Attaque{% else %}Normal{% endif %}</td>
+      <td>{% if f.baseline_pred %}Attaque{% else %}Normal{% endif %}</td>
+      <td>{% if f.gnn_pred %}Attaque{% else %}Normal{% endif %}</td>
+      <td>{{ f.gnn_score }}</td><td><a href="/explain/{{ f.flow_id }}/">Expliquer</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+{% endblock %}

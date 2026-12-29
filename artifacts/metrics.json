@@ -1,0 +1,12 @@
+{
+  "baseline_rf": {
+    "accuracy": 0.9667,
+    "f1": 0.0,
+    "recall": 0.0
+  },
+  "tiny_gnn": {
+    "accuracy": 0.9778,
+    "f1": 0.0,
+    "recall": 0.0
+  }
+}

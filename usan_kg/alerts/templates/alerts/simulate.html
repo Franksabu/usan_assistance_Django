@@ -1,0 +1,15 @@
+{% extends "alerts/base.html" %}
+{% block content %}
+  <h1>Simuler un flux</h1>
+  <form method="post" class="card" style="flex-direction:column;max-width:480px;">
+    {% csrf_token %}
+    <input type="text" name="src_ip" value="192.168.1.50" placeholder="IP source">
+    <input type="text" name="dst_ip" value="10.0.0.9" placeholder="IP destination">
+    <select name="protocol"><option>TCP</option><option selected>UDP</option><option>HTTP</option></select>
+    <input type="text" name="pkt_rate" value="280" placeholder="Débit paquets/s">
+    <button type="submit">Analyser</button>
+  </form>
+  {% if created %}
+    <div class="card">Flux <strong>{{ created.flow_id }}</strong> enregistré — Score : <strong>{{ created.gnn_score }}</strong> (<a href="/explain/{{ created.flow_id }}/">Expliquer</a>)</div>
+  {% endif %}
+{% endblock %}

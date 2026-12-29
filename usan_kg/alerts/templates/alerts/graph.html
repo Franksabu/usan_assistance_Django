@@ -1,0 +1,98 @@
+{% extends "alerts/base.html" %}
+{% block title %}Graphe & SPARQL — USAN Assistance{% endblock %}
+{% block content %}
+  <h1>Graphe des flux &amp; Requêtes SPARQL</h1>
+  <p style="margin: 4px 0 14px; color: var(--muted);">
+    Visualisation des relations IP source → IP destination et interrogation RDF
+  </p>
+
+  <form method="get" style="margin-bottom: 14px;">
+    <input type="text" name="node" value="{{ target|default:'' }}" placeholder="Filtrer IP ou ID (ex: 192.168.1.9)">
+    <button type="submit">Afficher</button>
+    {% if target %}<a href="/graph/" style="align-self:center;margin-left:8px;">Réinitialiser</a>{% endif %}
+  </form>
+
+  <div class="card" style="margin-bottom: 20px;">
+    <h3>Graphe interactif (nœuds et arêtes)</h3>
+    <div id="network-canvas" style="height: 440px; border: 1px solid var(--border); border-radius: 8px; background: #fff;"></div>
+    <div id="graph-fallback" style="display:none; margin-top: 12px;">
+      <p class="badge badge-danger">Mode hors ligne : CDN vis-network indisponible, affichage JSON de secours.</p>
+      <pre id="graph-data" style="background: #f8fafc; padding: 12px; border-radius: 6px; overflow-x: auto; max-height: 240px; font-size: 12px;">{{ graph_json }}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Exécuter une requête SPARQL</h3>
+    <form id="sparql-form" style="flex-direction: column; align-items: stretch;">
+      <textarea id="sparql-query" rows="5" style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: monospace;">PREFIX ex: &lt;http://example.org/usan#&gt;
+SELECT ?flow ?src ?dst ?proto ?score
+WHERE {
+  ?flow a ex:Flow ;
+        ex:srcIp ?src ;
+        ex:dstIp ?dst ;
+        ex:protocol ?proto ;
+        ex:gnnScore ?score .
+}
+LIMIT 15</textarea>
+      <div style="margin-top: 8px;">
+        <button type="submit">Lancer la requête</button>
+      </div>
+    </form>
+    <div id="sparql-result" style="margin-top: 14px; font-size: 13px;"></div>
+  </div>
+
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <script>
+    const rawGraph = {{ graph_json|safe }};
+    const container = document.getElementById("network-canvas");
+
+    if (typeof vis !== "undefined" && rawGraph.nodes && rawGraph.nodes.length > 0) {
+      const nodes = new vis.DataSet(rawGraph.nodes.map(n => ({
+        id: n.id,
+        label: n.label,
+        color: n.group === "src"
+          ? { background: "#fee2e2", border: "#dc2626" }
+          : { background: "#dbeafe", border: "#1d4ed8" },
+        shape: "dot",
+        size: 16
+      })));
+      const edges = new vis.DataSet(rawGraph.edges.map(e => ({
+        from: e.from,
+        to: e.to,
+        label: e.label,
+        arrows: "to",
+        font: { size: 11, align: "middle" }
+      })));
+      new vis.Network(container, { nodes, edges }, {
+        physics: { stabilization: true, barnesHut: { gravitationalConstant: -3500 } },
+        interaction: { hover: true }
+      });
+    } else {
+      container.style.display = "none";
+      document.getElementById("graph-fallback").style.display = "block";
+    }
+
+    document.getElementById("sparql-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = document.getElementById("sparql-query").value;
+      const out = document.getElementById("sparql-result");
+      out.innerHTML = "Exécution en cours...";
+      try {
+        const res = await fetch("/api/sparql/?q=" + encodeURIComponent(q));
+        const data = await res.json();
+        if (!data.rows || data.rows.length === 0) {
+          out.innerHTML = "<p>Aucun résultat.</p>";
+          return;
+        }
+        let html = `<p><strong>${data.count}</strong> ligne(s) retournée(s)</p><table><tbody>`;
+        for (const row of data.rows) {
+          html += "<tr>" + row.map(cell => `<td>${cell}</td>`).join("") + "</tr>";
+        }
+        html += "</tbody></table>";
+        out.innerHTML = html;
+      } catch (err) {
+        out.innerHTML = `<span class="badge badge-danger">Erreur : ${err}</span>`;
+      }
+    });
+  </script>
+{% endblock %}

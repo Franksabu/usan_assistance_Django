@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}USAN Assistance KG{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'alerts/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <strong>USAN Assistance · CSE-CIC-IDS2018</strong>
+      <nav class="tabs">
+        <a class="tab {% if active_tab == 'dashboard' %}active{% endif %}" href="/">Tableau de bord</a>
+        <a class="tab {% if active_tab == 'alerts' %}active{% endif %}" href="/alerts/">Flux &amp; alertes</a>
+        <a class="tab {% if active_tab == 'graph' %}active{% endif %}" href="/graph/">Graphe</a>
+        <a class="tab {% if active_tab == 'models' %}active{% endif %}" href="/models/">Modèles</a>
+        <a class="tab {% if active_tab == 'sparql' %}active{% endif %}" href="/sparql/">SPARQL</a>
+        <a class="tab {% if active_tab == 'ontology' %}active{% endif %}" href="/ontology/">Ontologie &amp; KG</a>
+        <a class="tab {% if active_tab == 'simulate' %}active{% endif %}" href="/simulate/">Simuler un flux</a>
+        <a class="tab" href="/admin/">Admin</a>
+      </nav>
+    </div>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
